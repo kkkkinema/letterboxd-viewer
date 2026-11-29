@@ -2514,3 +2514,171 @@ button, input, select, textarea {
 		font-size: 0.88rem;
 	}
 }
+
+/* ── Hero Secondary Pill (Letterboxd / TMDB link) ── */
+.hero-cta-group {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+
+.hero-btn-secondary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.66rem 1.15rem;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.34);
+	background: rgba(12, 12, 14, 0.38);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	color: #f7f4ee;
+	font-family: var(--sans);
+	font-size: 0.82rem;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ease);
+}
+
+.hero-btn-secondary:hover {
+	background: rgba(255, 255, 255, 0.16);
+	border-color: rgba(255, 255, 255, 0.62);
+	transform: translateY(-1px);
+}
+
+@media (max-width: 720px) {
+	.hero-btn-secondary {
+		padding: 0.58rem 0.95rem;
+		font-size: 0.78rem;
+	}
+}
+
+/* ── Reader Modal Backdrop Banner, Clickable Chips & Screening History ── */
+.reader-backdrop-banner {
+	position: relative;
+	margin: -0.35rem 0 1.25rem;
+	border-radius: 10px;
+	overflow: hidden;
+	aspect-ratio: 16 / 7;
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+}
+
+.reader-backdrop-banner img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center 22%;
+	display: block;
+}
+
+.reader-backdrop-fade {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, transparent 35%, rgba(12, 12, 14, 0.55) 100%);
+	pointer-events: none;
+}
+
+.reader-director-link {
+	background: none;
+	border: none;
+	padding: 0;
+	font: inherit;
+	color: var(--ink-secondary);
+	cursor: pointer;
+	border-bottom: 1px dotted var(--border-strong);
+	transition: color 0.18s, border-color 0.18s;
+}
+
+.reader-director-link:hover {
+	color: var(--gold);
+	border-bottom-color: var(--gold);
+}
+
+.reader-meta-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.42rem;
+	margin: 0.15rem 0 0.95rem;
+}
+
+.meta-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.24rem 0.65rem;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--bg-card);
+	color: var(--ink-secondary);
+	font-family: var(--mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.03em;
+	cursor: pointer;
+	transition: border-color 0.18s, color 0.18s, background-color 0.18s;
+}
+
+.meta-chip:hover:not(.is-static) {
+	border-color: var(--gold-border);
+	color: var(--gold);
+	background: var(--bg-hover);
+}
+
+.meta-chip.is-static {
+	cursor: default;
+	color: var(--ink-muted);
+}
+
+.reader-history {
+	margin-top: 1.75rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--border);
+}
+
+.reader-history-head {
+	font-family: var(--mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--ink-muted);
+	margin-bottom: 0.7rem;
+}
+
+.reader-history-track {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+.history-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.34rem 0.74rem;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--bg-card);
+	color: var(--ink-secondary);
+	font-family: var(--mono);
+	font-size: 0.72rem;
+	cursor: pointer;
+	transition: border-color 0.18s, color 0.18s, background-color 0.18s;
+}
+
+.history-pill:hover:not(.is-current) {
+	border-color: var(--gold-border);
+	color: var(--ink);
+	background: var(--bg-hover);
+}
+
+.history-pill.is-current {
+	border-color: var(--gold-border);
+	color: var(--gold);
+	background: rgba(212, 168, 83, 0.11);
+	cursor: default;
+}
+
+.history-stars {
+	color: var(--green);
+}

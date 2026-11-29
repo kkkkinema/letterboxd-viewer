@@ -11,6 +11,8 @@
 		month: 'all',
 		rating: 'all',
 		decade: 'all',
+		genre: 'all',
+		country: 'all',
 		sort: 'recent',
 		view: localStorage.getItem('diary_view') || 'grid',
 		query: '',
@@ -28,6 +30,8 @@
 		monthSelect: document.getElementById('monthSelect'),
 		ratingSelect: document.getElementById('ratingSelect'),
 		decadeSelect: document.getElementById('decadeSelect'),
+		genreSelect: document.getElementById('genreSelect'),
+		countrySelect: document.getElementById('countrySelect'),
 		resetFiltersBtn: document.getElementById('resetFiltersBtn'),
 		filterDrawerToggle: document.getElementById('filterDrawerToggle'),
 		filterDrawer: document.getElementById('filterDrawer'),
@@ -45,10 +49,15 @@
 		readerFacts: document.getElementById('readerFacts'),
 		readerTitle: document.getElementById('readerTitle'),
 		readerDirector: document.getElementById('readerDirector'),
+		readerMetaChips: document.getElementById('readerMetaChips'),
 		readerSubtitle: document.getElementById('readerSubtitle'),
 		readerProse: document.getElementById('readerProse'),
+		readerHistory: document.getElementById('readerHistory'),
+		readerBackdropBanner: document.getElementById('readerBackdropBanner'),
+		readerBackdropImg: document.getElementById('readerBackdropImg'),
 		readerScroll: document.getElementById('readerScroll'),
 		readerCounter: document.getElementById('readerCounter'),
+		letterboxdLinkBtn: document.getElementById('letterboxdLinkBtn'),
 		shareCardBtn: document.getElementById('shareCardBtn'),
 		copyLinkBtn: document.getElementById('copyLinkBtn'),
 		prevBtn: document.getElementById('prevBtn'),
@@ -253,6 +262,14 @@
 		return `${m}m`;
 	}
 
+	function getExternalFilmLink(film) {
+		if (!film || !film.tmdbId) return null;
+		if (film.tmdbType === 'tv') {
+			return { url: `https://www.themoviedb.org/tv/${film.tmdbId}`, label: 'TMDB ↗' };
+		}
+		return { url: `https://letterboxd.com/tmdb/${film.tmdbId}/`, label: 'Letterboxd ↗' };
+	}
+
 	function renderHero(animateSlide = false) {
 		if (!state.recentReviews.length || state.query || state.filter === 'lists') {
 			els.heroSection.hidden = true;
@@ -305,6 +322,11 @@
 		const bgUrl = featured.backdrop || featured.full || featured.thumb || '';
 		const slideClass = animateSlide ? ' hero-slide-enter' : '';
 
+		const extLink = getExternalFilmLink(featured);
+		const extBtnHtml = extLink
+			? `<a href="${escapeHtml(extLink.url)}" target="_blank" rel="noopener noreferrer" class="hero-btn-secondary">${escapeHtml(extLink.label)}</a>`
+			: '';
+
 		els.heroSection.innerHTML = `
 			<article class="hero-card hero-cinema${hasBackdrop ? '' : ' is-poster-bg'}" style="--hero-duration:${HERO_AUTOPLAY_MS}ms;">
 				<div class="hero-backdrop-layer${slideClass}">
@@ -329,7 +351,10 @@
 					${excerptHtml}
 					${(starsHtml || heartHtml) ? `<div class="hero-stars-row">${starsHtml}${heartHtml}</div>` : ''}
 					<div class="hero-action-bar">
-						<button type="button" class="hero-btn-primary" id="heroReadBtn">${featured.hasSpoilers ? 'Open review (spoilers) →' : 'Read review →'}</button>
+						<div class="hero-cta-group">
+							<button type="button" class="hero-btn-primary" id="heroReadBtn">${featured.hasSpoilers ? 'Open review (spoilers) →' : 'Read review →'}</button>
+							${extBtnHtml}
+						</div>
 						${navArrowsHtml}
 					</div>
 				</div>
@@ -414,6 +439,12 @@
 				const dec = f.year ? `${Math.floor(f.year / 10) * 10}s` : '';
 				if (dec !== state.decade) return false;
 			}
+			if (state.genre !== 'all') {
+				if (!Array.isArray(f.genres) || !f.genres.includes(state.genre)) return false;
+			}
+			if (state.country !== 'all') {
+				if ((f.country || '') !== state.country) return false;
+			}
 			if (q && !f._search.includes(q)) return false;
 			return true;
 		});
@@ -469,6 +500,8 @@
 			(state.month !== 'all' ? 1 : 0) +
 			(state.rating !== 'all' ? 1 : 0) +
 			(state.decade !== 'all' ? 1 : 0) +
+			(state.genre !== 'all' ? 1 : 0) +
+			(state.country !== 'all' ? 1 : 0) +
 			(state.sort !== 'recent' ? 1 : 0);
 
 		const hasActiveFilters =
@@ -678,6 +711,10 @@
 			els.readerModal.classList.add('is-list-modal');
 			els.readerAside.style.display = 'none';
 			els.shareCardBtn.style.display = 'none';
+			if (els.letterboxdLinkBtn) els.letterboxdLinkBtn.hidden = true;
+			if (els.readerBackdropBanner) els.readerBackdropBanner.hidden = true;
+			if (els.readerMetaChips) els.readerMetaChips.hidden = true;
+			if (els.readerHistory) els.readerHistory.hidden = true;
 			els.readerTitle.textContent = item.title;
 			els.readerDirector.hidden = true;
 			els.readerSubtitle.innerHTML = `<span class="inline-badge is-gold">Curated List</span>`;
@@ -686,6 +723,32 @@
 			els.readerModal.classList.remove('is-list-modal');
 			els.readerAside.style.display = '';
 			els.shareCardBtn.style.display = '';
+
+			// #1 Privacy-safe Letterboxd / TMDB link
+			const ext = getExternalFilmLink(item);
+			if (els.letterboxdLinkBtn) {
+				if (ext) {
+					els.letterboxdLinkBtn.href = ext.url;
+					els.letterboxdLinkBtn.textContent = ext.label;
+					els.letterboxdLinkBtn.hidden = false;
+				} else {
+					els.letterboxdLinkBtn.hidden = true;
+				}
+			}
+
+			// #2 Cinematic widescreen backdrop header
+			if (els.readerBackdropBanner && els.readerBackdropImg) {
+				if (item.backdrop) {
+					els.readerBackdropImg.src = item.backdrop;
+					els.readerBackdropImg.alt = `${item.title} scene`;
+					els.readerBackdropImg.onerror = () => { els.readerBackdropBanner.hidden = true; };
+					els.readerBackdropBanner.hidden = false;
+				} else {
+					els.readerBackdropImg.removeAttribute('src');
+					els.readerBackdropBanner.hidden = true;
+				}
+			}
+
 			if (item.full || item.thumb) {
 				els.readerPoster.style.display = '';
 				els.readerPoster.src = item.full || item.thumb;
@@ -702,10 +765,13 @@
 				els.readerPoster.removeAttribute('src');
 			}
 
+			const rtStr = formatRuntimeCompact(item.runtime);
 			els.readerFacts.innerHTML = `
 				${item.director ? `<div class="fact-row"><span class="fact-label">Director</span><span style="text-align:right">${escapeHtml(item.director)}</span></div>` : ''}
 				<div class="fact-row"><span class="fact-label">Watched</span><span>${escapeHtml(formatFullDate(item.watchedDate) || '—')}</span></div>
 				<div class="fact-row"><span class="fact-label">Released</span><span>${item.year || '—'}</span></div>
+				${rtStr ? `<div class="fact-row"><span class="fact-label">Runtime</span><span>${escapeHtml(rtStr)}</span></div>` : ''}
+				${item.country ? `<div class="fact-row"><span class="fact-label">Country</span><span>${escapeHtml(item.country)}</span></div>` : ''}
 				<div class="fact-row"><span class="fact-label">Rating</span><span style="color:var(--green)">${item.stars || 'Unrated'}</span></div>
 				${item.liked ? '<div class="fact-row"><span class="fact-label">Status</span><span style="color:var(--coral)">♥ Liked</span></div>' : ''}
 				${item.rewatch ? '<div class="fact-row"><span class="fact-label">Viewing</span><span>↻ Rewatch</span></div>' : ''}
@@ -713,11 +779,41 @@
 
 			els.readerTitle.textContent = item.title;
 			if (item.director) {
-				els.readerDirector.textContent = `Directed by ${item.director}`;
+				els.readerDirector.innerHTML = `Directed by <button type="button" class="reader-director-link" data-filter-director="${escapeHtml(item.director)}">${escapeHtml(item.director)}</button>`;
 				els.readerDirector.hidden = false;
+				els.readerDirector.querySelector('.reader-director-link')?.addEventListener('click', () => {
+					applyQuickFilter({ query: item.director });
+				});
 			} else {
 				els.readerDirector.hidden = true;
 			}
+
+			// #2 + #3 Clickable metadata chips (Runtime, Genres, Country)
+			if (els.readerMetaChips) {
+				const chipParts = [];
+				if (rtStr) chipParts.push(`<span class="meta-chip is-static">${escapeHtml(rtStr)}</span>`);
+				if (Array.isArray(item.genres)) {
+					item.genres.forEach(g => {
+						chipParts.push(`<button type="button" class="meta-chip" data-filter-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`);
+					});
+				}
+				if (item.country) {
+					chipParts.push(`<button type="button" class="meta-chip" data-filter-country="${escapeHtml(item.country)}">${escapeHtml(item.country)}</button>`);
+				}
+				if (chipParts.length) {
+					els.readerMetaChips.innerHTML = chipParts.join('');
+					els.readerMetaChips.hidden = false;
+					els.readerMetaChips.querySelectorAll('[data-filter-genre]').forEach(btn => {
+						btn.addEventListener('click', () => applyQuickFilter({ genre: btn.dataset.filterGenre }));
+					});
+					els.readerMetaChips.querySelectorAll('[data-filter-country]').forEach(btn => {
+						btn.addEventListener('click', () => applyQuickFilter({ country: btn.dataset.filterCountry }));
+					});
+				} else {
+					els.readerMetaChips.hidden = true;
+				}
+			}
+
 			els.readerSubtitle.innerHTML = `
 				${item.stars ? `<span class="stars">${item.stars}</span>` : '<span class="card-unrated">Logged</span>'}
 				${item.liked ? '<span class="heart-icon">♥</span>' : ''}
@@ -745,6 +841,44 @@
 				}
 			} else {
 				els.readerProse.innerHTML = `<p class="reader-log-note">${escapeHtml(item.plainText || 'Logged without a written review.')}</p>`;
+			}
+
+			// #4 Rewatch Screening History timeline
+			if (els.readerHistory) {
+				const sameKey = tmdbKey(item) || titleYearKey(item);
+				const logs = state.films
+					.filter(f => (tmdbKey(f) || titleYearKey(f)) === sameKey)
+					.sort((a, b) => (a.watchedDate || '').localeCompare(b.watchedDate || '') || (a.pubTimestamp || 0) - (b.pubTimestamp || 0));
+
+				if (logs.length >= 2) {
+					els.readerHistory.innerHTML = `
+						<div class="reader-history-head">Screening History · ${logs.length} logs</div>
+						<div class="reader-history-track">
+							${logs.map(log => {
+								const isCur = log.id === item.id;
+								const label = formatFullDate(log.watchedDate) || 'Undated';
+								const ratingTxt = log.stars ? ` · ${log.stars}` : '';
+								return `<button type="button" class="history-pill ${isCur ? 'is-current' : ''}" data-log-id="${escapeHtml(log.id)}" ${isCur ? 'aria-current="true"' : ''}>
+									<span>${escapeHtml(label)}</span>${ratingTxt ? `<span class="history-stars">${escapeHtml(ratingTxt)}</span>` : ''}
+								</button>`;
+							}).join('')}
+						</div>
+					`;
+					els.readerHistory.hidden = false;
+					els.readerHistory.querySelectorAll('.history-pill:not(.is-current)').forEach(btn => {
+						btn.addEventListener('click', () => {
+							const targetId = btn.dataset.logId;
+							let targetIdx = state.visibleItems.findIndex(v => v.id === targetId);
+							if (targetIdx === -1) {
+								state.visibleItems = state.films;
+								targetIdx = state.films.findIndex(v => v.id === targetId);
+							}
+							if (targetIdx !== -1) openReader(targetIdx, 'film');
+						});
+					});
+				} else {
+					els.readerHistory.hidden = true;
+				}
 			}
 		}
 
@@ -813,6 +947,8 @@
 		state.month = 'all';
 		state.rating = 'all';
 		state.decade = 'all';
+		state.genre = 'all';
+		state.country = 'all';
 		state.sort = 'recent';
 		state.query = '';
 		state.displayLimit = PAGE_SIZE;
@@ -821,9 +957,38 @@
 		if (els.monthSelect) els.monthSelect.value = 'all';
 		if (els.ratingSelect) els.ratingSelect.value = 'all';
 		if (els.decadeSelect) els.decadeSelect.value = 'all';
+		if (els.genreSelect) els.genreSelect.value = 'all';
+		if (els.countrySelect) els.countrySelect.value = 'all';
 		if (els.sortSelect) els.sortSelect.value = 'recent';
 		els.filterPills.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
 		renderContent();
+	}
+
+	function applyQuickFilter({ query = '', genre = 'all', country = 'all' }) {
+		state.filter = 'all';
+		state.year = 'all';
+		state.month = 'all';
+		state.rating = 'all';
+		state.decade = 'all';
+		state.genre = genre;
+		state.country = country;
+		state.query = query;
+		state.displayLimit = PAGE_SIZE;
+		els.searchInput.value = query;
+		if (els.yearSelect) els.yearSelect.value = 'all';
+		if (els.monthSelect) els.monthSelect.value = 'all';
+		if (els.ratingSelect) els.ratingSelect.value = 'all';
+		if (els.decadeSelect) els.decadeSelect.value = 'all';
+		if (els.genreSelect) els.genreSelect.value = genre;
+		if (els.countrySelect) els.countrySelect.value = country;
+		els.filterPills.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+		closeReader(true);
+		renderContent();
+		if (genre !== 'all' || country !== 'all') {
+			if (els.filterDrawer) els.filterDrawer.hidden = false;
+			els.filterDrawerToggle?.setAttribute('aria-expanded', 'true');
+		}
+		els.contentArea?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
 
 	els.filterDrawerToggle?.addEventListener('click', () => {
@@ -853,6 +1018,18 @@
 
 	els.decadeSelect?.addEventListener('change', () => {
 		state.decade = els.decadeSelect.value;
+		state.displayLimit = PAGE_SIZE;
+		renderContent();
+	});
+
+	els.genreSelect?.addEventListener('change', () => {
+		state.genre = els.genreSelect.value;
+		state.displayLimit = PAGE_SIZE;
+		renderContent();
+	});
+
+	els.countrySelect?.addEventListener('change', () => {
+		state.country = els.countrySelect.value;
 		state.displayLimit = PAGE_SIZE;
 		renderContent();
 	});
@@ -1394,6 +1571,24 @@
 			const decades = Array.from(new Set(state.films.map(f => f.year ? `${Math.floor(f.year / 10) * 10}s` : '').filter(Boolean)))
 				.sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
 			els.decadeSelect.innerHTML = `<option value="all">All Decades</option>` + decades.map(d => `<option value="${d}">${d}</option>`).join('');
+		}
+		if (els.genreSelect) {
+			const genreCounts = new Map();
+			state.films.forEach(f => {
+				if (Array.isArray(f.genres)) {
+					f.genres.forEach(g => genreCounts.set(g, (genreCounts.get(g) || 0) + 1));
+				}
+			});
+			const genres = Array.from(genreCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+			els.genreSelect.innerHTML = `<option value="all">All Genres</option>` + genres.map(([g, c]) => `<option value="${escapeHtml(g)}">${escapeHtml(g)} (${c})</option>`).join('');
+		}
+		if (els.countrySelect) {
+			const countryCounts = new Map();
+			state.films.forEach(f => {
+				if (f.country) countryCounts.set(f.country, (countryCounts.get(f.country) || 0) + 1);
+			});
+			const countries = Array.from(countryCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+			els.countrySelect.innerHTML = `<option value="all">All Countries</option>` + countries.map(([c, n]) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${n})</option>`).join('');
 		}
 	}
 

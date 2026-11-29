@@ -16,13 +16,13 @@
 	<meta property="og:url" content="" />
 	<meta property="og:title" content="Film Diary" />
 	<meta property="og:description" content="A personal film blog &amp; diary archive synced from Letterboxd — every logged watch, rating, and review." />
-	<meta property="og:image" content="assets/images/og-card.png?v=2" />
+	<meta property="og:image" content="assets/images/og-card.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Film Diary" />
 	<meta name="twitter:description" content="A personal film blog &amp; diary archive synced from Letterboxd — every logged watch, rating, and review." />
-	<meta name="twitter:image" content="assets/images/og-card.png?v=2" />
+	<meta name="twitter:image" content="assets/images/og-card.png" />
 	<script>
 		(function () {
 			var saved = localStorage.getItem('diary_theme');
@@ -36,7 +36,7 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-	<link rel="stylesheet" href="assets/css/editorial.css?v=19" />
+	<link rel="stylesheet" href="assets/css/editorial.css?v=20" />
 </head>
 <body>
 	<!-- Masthead -->
@@ -129,6 +129,12 @@
 				<select id="decadeSelect" class="sort-select" aria-label="Filter by release decade">
 					<option value="all">All Decades</option>
 				</select>
+				<select id="genreSelect" class="sort-select" aria-label="Filter by genre">
+					<option value="all">All Genres</option>
+				</select>
+				<select id="countrySelect" class="sort-select" aria-label="Filter by country">
+					<option value="all">All Countries</option>
+				</select>
 				<select id="sortSelect" class="sort-select" aria-label="Sort films">
 					<option value="recent">Recently Watched</option>
 					<option value="rating-desc">Highest Rated</option>
@@ -174,16 +180,23 @@
 						<span class="reader-counter" id="readerCounter"></span>
 					</div>
 					<div class="reader-top-actions">
+						<a href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost" id="letterboxdLinkBtn" style="padding: 0.32rem 0.78rem; font-size: 0.73rem;" hidden>Letterboxd ↗</a>
 						<button type="button" class="btn-ghost" id="shareCardBtn" style="padding: 0.32rem 0.78rem; font-size: 0.73rem;">Share card</button>
 						<button type="button" class="btn-ghost" id="copyLinkBtn" style="padding: 0.32rem 0.78rem; font-size: 0.73rem;">Copy link</button>
 						<button type="button" class="icon-btn" id="closeReaderBtn" title="Close (Esc)" aria-label="Close modal">✕</button>
 					</div>
 				</div>
 				<div class="reader-scroll" id="readerScroll">
+					<div class="reader-backdrop-banner" id="readerBackdropBanner" hidden>
+						<img src="" alt="" id="readerBackdropImg" />
+						<div class="reader-backdrop-fade"></div>
+					</div>
 					<h2 class="reader-title" id="readerTitle"></h2>
 					<p class="reader-director" id="readerDirector" hidden></p>
+					<div class="reader-meta-chips" id="readerMetaChips" hidden></div>
 					<div class="reader-subtitle" id="readerSubtitle"></div>
 					<div class="reader-prose" id="readerProse"></div>
+					<div class="reader-history" id="readerHistory" hidden></div>
 				</div>
 			</div>
 		</div>
@@ -263,6 +276,6 @@
 	<div class="toast-stack" id="toastStack"></div>
 
 	<script src="assets/js/share-cards.js?v=6" defer></script>
-	<script src="assets/js/app.js?v=21" defer></script>
+	<script src="assets/js/app.js?v=22" defer></script>
 </body>
 </html>

@@ -39,6 +39,7 @@ ALLOWED_LB_SLUGS = {
     'journal',
     'lists',
     'members',
+    'tmdb',
 }
 
 PUBLIC_SCAN_ROOTS = ('index.html', 'about.html', 'manifest.json', 'sw.js', 'README.md', 'ROADMAP.md')
