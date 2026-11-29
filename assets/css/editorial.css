@@ -1394,7 +1394,8 @@ button, input, select, textarea {
 	font-size: 1.12rem;
 	line-height: 1.82;
 	color: var(--prose-ink);
-	max-width: 68ch;
+	width: 100%;
+	max-width: none;
 	text-align: justify;
 	text-justify: inter-word;
 	hyphens: auto;
@@ -2573,11 +2574,12 @@ button, input, select, textarea {
 /* ── Reader Modal Backdrop Banner, Clickable Chips & Screening History ── */
 .reader-backdrop-banner {
 	position: relative;
-	margin: -0.35rem 0 1.25rem;
+	flex-shrink: 0;
+	margin: 0 0 1.35rem;
 	border-radius: 10px;
 	overflow: hidden;
-	aspect-ratio: 21 / 8;
-	max-height: 230px;
+	aspect-ratio: 21 / 9;
+	max-height: 260px;
 	width: 100%;
 	background: var(--bg-card);
 	border: 1px solid var(--border);
