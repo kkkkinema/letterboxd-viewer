@@ -1237,7 +1237,7 @@ button, input, select, textarea {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 2rem;
+	padding: 1.15rem;
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity 0.25s var(--ease);
@@ -1251,14 +1251,15 @@ button, input, select, textarea {
 .reader-modal {
 	position: relative;
 	width: 100%;
-	max-width: 960px;
-	max-height: 88vh;
+	max-width: 1240px;
+	height: min(93vh, 960px);
+	max-height: 94vh;
 	background: var(--bg-elevated);
 	border: 1px solid var(--border-strong);
-	border-radius: var(--radius-lg);
+	border-radius: 16px;
 	box-shadow: var(--shadow-modal);
 	display: grid;
-	grid-template-columns: 325px 1fr;
+	grid-template-columns: 310px 1fr;
 	overflow: hidden;
 	transform: translateY(12px) scale(0.985);
 	transition: transform 0.3s var(--ease);
@@ -1863,8 +1864,9 @@ button, input, select, textarea {
 		grid-template-columns: 1fr;
 		width: 100%;
 		max-width: 100%;
-		max-height: 92dvh;
-		border-radius: 16px 16px 0 0;
+		height: 95dvh;
+		max-height: 95dvh;
+		border-radius: 18px 18px 0 0;
 		border-left: none;
 		border-right: none;
 		border-bottom: none;
@@ -2560,9 +2562,19 @@ button, input, select, textarea {
 	margin: -0.35rem 0 1.25rem;
 	border-radius: 10px;
 	overflow: hidden;
-	aspect-ratio: 16 / 7;
+	aspect-ratio: 21 / 8;
+	max-height: 230px;
+	width: 100%;
 	background: var(--bg-card);
 	border: 1px solid var(--border);
+}
+
+@media (max-width: 720px) {
+	.reader-backdrop-banner {
+		aspect-ratio: 16 / 8;
+		max-height: 190px;
+		margin: 0 0 1rem;
+	}
 }
 
 .reader-backdrop-banner img {

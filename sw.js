@@ -11,7 +11,7 @@ const APP_SHELL = [
 	'./assets/images/icon.svg',
 	'./assets/images/icon-192.png',
 	'./assets/images/apple-touch-icon.png',
-	'./assets/css/editorial.css?v=20',
+	'./assets/css/editorial.css?v=21',
 	'./assets/js/share-cards.js?v=6',
 	'./assets/js/app.js?v=22'
 ];
