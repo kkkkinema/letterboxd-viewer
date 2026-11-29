@@ -177,7 +177,9 @@
 	}
 
 	function syncHeroPauseClass() {
-		const card = els.heroSection.querySelector('.hero-card');
+		els.heroSection?.classList.toggle('is-paused', heroAuto.paused);
+		els.heroSection?.classList.toggle('is-static', state.recentReviews.length <= 1);
+		const card = els.heroSection?.querySelector('.hero-card');
 		if (!card) return;
 		card.classList.toggle('is-paused', heroAuto.paused);
 		card.classList.toggle('is-static', state.recentReviews.length <= 1);
@@ -242,6 +244,15 @@
 		else resumeHeroAutoplay();
 	});
 
+	function formatRuntimeCompact(mins) {
+		if (!mins || mins <= 0) return '';
+		const h = Math.floor(mins / 60);
+		const m = mins % 60;
+		if (h && m) return `${h}h ${m}m`;
+		if (h) return `${h}h`;
+		return `${m}m`;
+	}
+
 	function renderHero(animateSlide = false) {
 		if (!state.recentReviews.length || state.query || state.filter === 'lists') {
 			els.heroSection.hidden = true;
@@ -255,19 +266,34 @@
 		state.heroIndex = idx;
 		const featured = state.recentReviews[idx];
 
-		const yearHtml = featured.year ? `<span class="hero-year">${featured.year}</span>` : '';
-		const starsHtml = featured.stars ? `<span class="stars" aria-label="${featured.rating} out of 5 stars">${featured.stars}</span>` : '';
-		const heartHtml = featured.liked ? `<span class="heart-icon" title="Liked">♥</span>` : '';
+		const ratingPillHtml = typeof featured.rating === 'number'
+			? `<span class="hero-score-pill" aria-label="${featured.rating} out of 5 stars"><span class="hero-score-star">★</span> ${Number.isInteger(featured.rating) ? featured.rating.toFixed(1) : featured.rating}</span>`
+			: '';
+		const dateStr = featured.watchedDate ? formatFullDate(featured.watchedDate) : '';
 		const spoilerBadge = featured.hasSpoilers ? `<span class="inline-badge is-spoiler">Spoilers</span>` : '';
-		const dateStr = featured.watchedDate ? `Watched ${formatFullDate(featured.watchedDate)}` : '';
+		const starsHtml = featured.stars ? `<span class="hero-stars" aria-hidden="true">${featured.stars}</span>` : '';
+		const heartHtml = featured.liked ? `<span class="hero-heart" title="Liked">♥</span>` : '';
 
-		const dotsHtml = total > 1
-			? `<div class="hero-carousel-controls">
-					<button type="button" class="icon-btn" id="heroPrevBtn" aria-label="Previous review" style="width:28px;height:28px;">←</button>
-					<div class="hero-dots">
+		const specParts = [
+			featured.director || '',
+			featured.year ? String(featured.year) : '',
+			formatRuntimeCompact(featured.runtime),
+			Array.isArray(featured.genres) && featured.genres.length ? featured.genres[0] : ''
+		].filter(Boolean);
+		const specLine = specParts.join('  ·  ');
+
+		const dotsBarHtml = total > 1
+			? `<div class="hero-dots-bar">
+					<div class="hero-dots-pill" style="--hero-duration:${HERO_AUTOPLAY_MS}ms;">
 						${state.recentReviews.map((_, i) => `<button type="button" class="hero-dot ${i === idx ? 'active' : ''}" data-hero-dot="${i}" aria-label="Show review ${i + 1}"></button>`).join('')}
 					</div>
-					<button type="button" class="icon-btn" id="heroNextBtn" aria-label="Next review" style="width:28px;height:28px;">→</button>
+				</div>`
+			: '';
+
+		const navArrowsHtml = total > 1
+			? `<div class="hero-nav-arrows">
+					<button type="button" class="hero-circle-btn" id="heroPrevBtn" aria-label="Previous review">←</button>
+					<button type="button" class="hero-circle-btn" id="heroNextBtn" aria-label="Next review">→</button>
 				</div>`
 			: '';
 
@@ -275,32 +301,40 @@
 			? `<p class="hero-excerpt is-spoiler" aria-hidden="true">${escapeHtml(featured.plainText)}</p>`
 			: `<p class="hero-excerpt">${escapeHtml(featured.plainText)}</p>`;
 
+		const hasBackdrop = Boolean(featured.backdrop);
+		const bgUrl = featured.backdrop || featured.full || featured.thumb || '';
 		const slideClass = animateSlide ? ' hero-slide-enter' : '';
 
 		els.heroSection.innerHTML = `
-			<article class="hero-card" style="--hero-duration:${HERO_AUTOPLAY_MS}ms;">
-				<div class="hero-copy${slideClass}">
-					<div class="hero-top-row">
-						<div class="hero-eyebrow">Latest Reviews · ${idx + 1} of ${total}</div>
-						${dotsHtml}
-					</div>
-					<h2 class="hero-title">${escapeHtml(featured.title)}${yearHtml}</h2>
-					${featured.director ? `<p class="hero-director">Directed by ${escapeHtml(featured.director)}</p>` : ''}
-					<div class="hero-rating-row">
-						${starsHtml}
-						${heartHtml}
-						${spoilerBadge}
-						${dateStr ? `<span class="hero-date">${escapeHtml(dateStr)}</span>` : ''}
+			<article class="hero-card hero-cinema${hasBackdrop ? '' : ' is-poster-bg'}" style="--hero-duration:${HERO_AUTOPLAY_MS}ms;">
+				<div class="hero-backdrop-layer${slideClass}">
+					${bgUrl ? `<img src="${escapeHtml(bgUrl)}" onerror="this.src='${escapeHtml(featured.full || featured.thumb || '')}'" alt="" class="hero-backdrop-img" />` : ''}
+					<div class="hero-scrim"></div>
+				</div>
+				<div class="hero-cinema-inner${slideClass}">
+					<div class="hero-header-row">
+						<div class="hero-poster-jewel" id="heroPosterTrigger" title="Open review">
+							<img src="${escapeHtml(featured.full)}" onerror="this.src='${escapeHtml(featured.thumb)}'" alt="${escapeHtml(featured.title)} poster" />
+						</div>
+						<div class="hero-header-meta">
+							<div class="hero-badge-row">
+								${ratingPillHtml}
+								${dateStr ? `<span class="hero-date-label">${escapeHtml(dateStr)}</span>` : ''}
+								${spoilerBadge}
+							</div>
+							<h2 class="hero-title">${escapeHtml(featured.title)}</h2>
+							${specLine ? `<p class="hero-spec-line">${escapeHtml(specLine)}</p>` : ''}
+						</div>
 					</div>
 					${excerptHtml}
-					<div class="hero-cta-row">
-						<button type="button" class="btn-primary" id="heroReadBtn">${featured.hasSpoilers ? 'Open review (spoilers) →' : 'Read full review →'}</button>
+					${(starsHtml || heartHtml) ? `<div class="hero-stars-row">${starsHtml}${heartHtml}</div>` : ''}
+					<div class="hero-action-bar">
+						<button type="button" class="hero-btn-primary" id="heroReadBtn">${featured.hasSpoilers ? 'Open review (spoilers) →' : 'Read review →'}</button>
+						${navArrowsHtml}
 					</div>
 				</div>
-				<div class="hero-poster-wrap${slideClass}" id="heroPosterTrigger">
-					<img src="${escapeHtml(featured.full)}" onerror="this.src='${escapeHtml(featured.thumb)}'" alt="${escapeHtml(featured.title)} poster" class="hero-poster" />
-				</div>
 			</article>
+			${dotsBarHtml}
 		`;
 
 		const openFeatured = () => {
