@@ -16,6 +16,8 @@
 	--ink-muted: #7d7971;
 	--prose-ink: #dedad2;
 	--green: #00e054;
+	--star: #df5b4e;
+	--heart: #df5b4e;
 	--coral: #ff6b4a;
 	--gold: #d4a853;
 	--gold-border: rgba(212, 168, 83, 0.35);
@@ -51,6 +53,8 @@
 	--ink-muted: #78736a;
 	--prose-ink: #292724;
 	--green: #008a38;
+	--star: #a63026;
+	--heart: #b83b2a;
 	--coral: #d94e30;
 	--gold: #9a6e19;
 	--gold-border: rgba(154, 110, 25, 0.32);
@@ -2708,5 +2712,141 @@ button, input, select, textarea {
 }
 
 .history-stars {
-	color: var(--green);
+	color: var(--star);
+}
+
+/* ── Unified Editorial SVG Stars & Solid Heart Icons ── */
+.star-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: var(--star);
+	line-height: 1;
+	vertical-align: middle;
+}
+
+.star-svg {
+	width: 14px;
+	height: 14px;
+	display: block;
+	flex-shrink: 0;
+}
+
+.star-group.is-sm .star-svg {
+	width: 13px;
+	height: 13px;
+}
+
+.star-group.is-xs {
+	margin-left: 0.25rem;
+	gap: 1.5px;
+}
+
+.star-group.is-xs .star-svg {
+	width: 11px;
+	height: 11px;
+}
+
+.star-group.is-lg {
+	gap: 3px;
+}
+
+.star-group.is-lg .star-svg {
+	width: 17px;
+	height: 17px;
+}
+
+.star-group.is-hero {
+	color: #df5b4e;
+	gap: 3px;
+}
+
+.star-group.is-hero .star-svg {
+	width: 16px;
+	height: 16px;
+}
+
+.hero-score-star {
+	display: inline-flex;
+	align-items: center;
+	color: #df5b4e;
+}
+
+.hero-score-star .star-svg {
+	width: 12px;
+	height: 12px;
+}
+
+.heart-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--heart);
+	line-height: 1;
+	vertical-align: middle;
+}
+
+.heart-svg {
+	width: 13px;
+	height: 13px;
+	display: block;
+	flex-shrink: 0;
+}
+
+.heart-icon.is-lg .heart-svg {
+	width: 16px;
+	height: 16px;
+}
+
+.heart-icon.is-hero {
+	color: #df5b4e;
+}
+
+.heart-icon.is-hero .heart-svg {
+	width: 15px;
+	height: 15px;
+}
+
+.pill-heart {
+	width: 12px;
+	height: 12px;
+	display: inline-block;
+	vertical-align: -1px;
+	color: var(--heart);
+}
+
+.badge-like {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #df5b4e;
+}
+
+.badge-like .heart-svg {
+	width: 11px;
+	height: 11px;
+}
+
+.fact-link {
+	background: none;
+	border: none;
+	padding: 0;
+	font: inherit;
+	color: var(--ink-secondary);
+	cursor: pointer;
+	border-bottom: 1px dotted var(--border-strong);
+	transition: color 0.18s, border-color 0.18s;
+}
+
+.fact-link:hover {
+	color: var(--gold);
+	border-bottom-color: var(--gold);
+}
+
+.reader-verdict-genres {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin-left: 0.25rem;
 }

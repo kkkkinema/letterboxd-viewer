@@ -114,11 +114,27 @@
 	const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 	const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+	const STAR_FULL_SVG = '<svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l3.15 6.45 7.1.95-5.18 4.92 1.28 7.03L12 17.45 5.65 20.85l1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/></svg>';
+	const STAR_HALF_SVG = '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity="0.2" d="M12 1.5l3.15 6.45 7.1.95-5.18 4.92 1.28 7.03L12 17.45 5.65 20.85l1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/><path fill="currentColor" d="M12 1.5v15.95l-6.35 3.4 1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/></svg>';
+	const HEART_ICON_SVG = '<svg class="heart-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
 	function formatStars(ratingNum) {
 		if (!ratingNum || Number.isNaN(ratingNum)) return '';
 		const full = Math.floor(ratingNum);
 		const half = ratingNum % 1 >= 0.5 ? '½' : '';
 		return '★'.repeat(full) + half;
+	}
+
+	function renderStarsSvg(ratingNum, sizeClass = '') {
+		if (typeof ratingNum !== 'number' || Number.isNaN(ratingNum) || ratingNum <= 0) return '';
+		const full = Math.floor(ratingNum);
+		const half = ratingNum % 1 >= 0.5;
+		const icons = STAR_FULL_SVG.repeat(full) + (half ? STAR_HALF_SVG : '');
+		return `<span class="star-group${sizeClass ? ' ' + sizeClass : ''}" aria-label="${ratingNum} out of 5 stars">${icons}</span>`;
+	}
+
+	function renderHeartSvg(extraClass = '', title = 'Liked') {
+		return `<span class="heart-icon${extraClass ? ' ' + extraClass : ''}" title="${title}" aria-label="${title}">${HEART_ICON_SVG}</span>`;
 	}
 
 	function parseDateParts(isoDate) {
@@ -284,12 +300,12 @@
 		const featured = state.recentReviews[idx];
 
 		const ratingPillHtml = typeof featured.rating === 'number'
-			? `<span class="hero-score-pill" aria-label="${featured.rating} out of 5 stars"><span class="hero-score-star">★</span> ${Number.isInteger(featured.rating) ? featured.rating.toFixed(1) : featured.rating}</span>`
+			? `<span class="hero-score-pill" aria-label="${featured.rating} out of 5 stars"><span class="hero-score-star">${STAR_FULL_SVG}</span> ${Number.isInteger(featured.rating) ? featured.rating.toFixed(1) : featured.rating}</span>`
 			: '';
 		const dateStr = featured.watchedDate ? formatFullDate(featured.watchedDate) : '';
 		const spoilerBadge = featured.hasSpoilers ? `<span class="inline-badge is-spoiler">Spoilers</span>` : '';
-		const starsHtml = featured.stars ? `<span class="hero-stars" aria-hidden="true">${featured.stars}</span>` : '';
-		const heartHtml = featured.liked ? `<span class="hero-heart" title="Liked">♥</span>` : '';
+		const starsHtml = renderStarsSvg(featured.rating, 'is-hero');
+		const heartHtml = featured.liked ? renderHeartSvg('is-hero') : '';
 
 		const specParts = [
 			featured.director || '',
@@ -610,8 +626,8 @@
 									${snippet}
 								</div>
 								<div class="diary-right">
-									${f.stars ? `<span class="card-stars">${f.stars}</span>` : '<span class="card-unrated">Logged</span>'}
-									${f.liked ? '<span class="heart-icon" title="Liked">♥</span>' : ''}
+									${f.rating ? renderStarsSvg(f.rating, 'is-sm') : '<span class="card-unrated">Logged</span>'}
+									${f.liked ? renderHeartSvg() : ''}
 								</div>
 							</article>
 						`;
@@ -644,7 +660,7 @@
 						${f.isReview ? '<span class="badge badge-review" title="Written review">Review</span>' : ''}
 						${f.hasSpoilers ? '<span class="badge badge-spoiler" title="Contains spoilers">Spoiler</span>' : ''}
 						${f.rewatch ? '<span class="badge badge-rewatch" title="Rewatch">↻</span>' : ''}
-						${f.liked ? '<span class="badge badge-like" title="Liked">♥</span>' : ''}
+						${f.liked ? `<span class="badge badge-like" title="Liked">${HEART_ICON_SVG}</span>` : ''}
 					</div>
 				</div>
 				<div class="card-body">
@@ -655,8 +671,8 @@
 						<span>${escapeHtml(formatShortDate(f.watchedDate))}</span>
 					</div>
 					<div class="card-rating-row">
-						${f.stars
-							? `<span class="card-stars" aria-label="${f.rating} stars">${f.stars}</span>`
+						${f.rating
+							? renderStarsSvg(f.rating, 'is-sm')
 							: `<span class="card-unrated">Logged</span>`
 						}
 					</div>
@@ -766,16 +782,16 @@
 			}
 
 			const rtStr = formatRuntimeCompact(item.runtime);
+			const watchedLabel = formatFullDate(item.watchedDate) || '—';
 			els.readerFacts.innerHTML = `
-				${item.director ? `<div class="fact-row"><span class="fact-label">Director</span><span style="text-align:right">${escapeHtml(item.director)}</span></div>` : ''}
-				<div class="fact-row"><span class="fact-label">Watched</span><span>${escapeHtml(formatFullDate(item.watchedDate) || '—')}</span></div>
 				<div class="fact-row"><span class="fact-label">Released</span><span>${item.year || '—'}</span></div>
 				${rtStr ? `<div class="fact-row"><span class="fact-label">Runtime</span><span>${escapeHtml(rtStr)}</span></div>` : ''}
-				${item.country ? `<div class="fact-row"><span class="fact-label">Country</span><span>${escapeHtml(item.country)}</span></div>` : ''}
-				<div class="fact-row"><span class="fact-label">Rating</span><span style="color:var(--green)">${item.stars || 'Unrated'}</span></div>
-				${item.liked ? '<div class="fact-row"><span class="fact-label">Status</span><span style="color:var(--coral)">♥ Liked</span></div>' : ''}
-				${item.rewatch ? '<div class="fact-row"><span class="fact-label">Viewing</span><span>↻ Rewatch</span></div>' : ''}
+				${item.country ? `<div class="fact-row"><span class="fact-label">Country</span><button type="button" class="fact-link" data-filter-country="${escapeHtml(item.country)}">${escapeHtml(item.country)}</button></div>` : ''}
+				<div class="fact-row"><span class="fact-label">Watched</span><span>${escapeHtml(watchedLabel)}${item.rewatch ? ' · ↻' : ''}</span></div>
 			`;
+			els.readerFacts.querySelector('[data-filter-country]')?.addEventListener('click', (e) => {
+				applyQuickFilter({ country: e.currentTarget.dataset.filterCountry });
+			});
 
 			els.readerTitle.textContent = item.title;
 			if (item.director) {
@@ -788,39 +804,23 @@
 				els.readerDirector.hidden = true;
 			}
 
-			// #2 + #3 Clickable metadata chips (Runtime, Genres, Country)
 			if (els.readerMetaChips) {
-				const chipParts = [];
-				if (rtStr) chipParts.push(`<span class="meta-chip is-static">${escapeHtml(rtStr)}</span>`);
-				if (Array.isArray(item.genres)) {
-					item.genres.forEach(g => {
-						chipParts.push(`<button type="button" class="meta-chip" data-filter-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`);
-					});
-				}
-				if (item.country) {
-					chipParts.push(`<button type="button" class="meta-chip" data-filter-country="${escapeHtml(item.country)}">${escapeHtml(item.country)}</button>`);
-				}
-				if (chipParts.length) {
-					els.readerMetaChips.innerHTML = chipParts.join('');
-					els.readerMetaChips.hidden = false;
-					els.readerMetaChips.querySelectorAll('[data-filter-genre]').forEach(btn => {
-						btn.addEventListener('click', () => applyQuickFilter({ genre: btn.dataset.filterGenre }));
-					});
-					els.readerMetaChips.querySelectorAll('[data-filter-country]').forEach(btn => {
-						btn.addEventListener('click', () => applyQuickFilter({ country: btn.dataset.filterCountry }));
-					});
-				} else {
-					els.readerMetaChips.hidden = true;
-				}
+				els.readerMetaChips.hidden = true;
 			}
 
+			const genreChipsHtml = Array.isArray(item.genres)
+				? item.genres.map(g => `<button type="button" class="meta-chip" data-filter-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')
+				: '';
+
 			els.readerSubtitle.innerHTML = `
-				${item.stars ? `<span class="stars">${item.stars}</span>` : '<span class="card-unrated">Logged</span>'}
-				${item.liked ? '<span class="heart-icon">♥</span>' : ''}
-				${item.isReview ? '<span class="inline-badge is-gold">Review</span>' : ''}
+				${item.rating ? renderStarsSvg(item.rating, 'is-lg') : '<span class="card-unrated">Logged</span>'}
+				${item.liked ? renderHeartSvg('is-lg') : ''}
 				${item.hasSpoilers ? '<span class="inline-badge is-spoiler">Contains Spoilers</span>' : ''}
-				${item.watchedDate ? `<span class="hero-date">${escapeHtml(formatFullDate(item.watchedDate))}</span>` : ''}
+				${genreChipsHtml ? `<span class="reader-verdict-genres">${genreChipsHtml}</span>` : ''}
 			`;
+			els.readerSubtitle.querySelectorAll('[data-filter-genre]').forEach(btn => {
+				btn.addEventListener('click', () => applyQuickFilter({ genre: btn.dataset.filterGenre }));
+			});
 
 			if (item.isReview) {
 				if (item.hasSpoilers) {
@@ -857,9 +857,9 @@
 							${logs.map(log => {
 								const isCur = log.id === item.id;
 								const label = formatFullDate(log.watchedDate) || 'Undated';
-								const ratingTxt = log.stars ? ` · ${log.stars}` : '';
+								const ratingHtml = log.rating ? renderStarsSvg(log.rating, 'is-xs') : '';
 								return `<button type="button" class="history-pill ${isCur ? 'is-current' : ''}" data-log-id="${escapeHtml(log.id)}" ${isCur ? 'aria-current="true"' : ''}>
-									<span>${escapeHtml(label)}</span>${ratingTxt ? `<span class="history-stars">${escapeHtml(ratingTxt)}</span>` : ''}
+									<span>${escapeHtml(label)}</span>${ratingHtml}
 								</button>`;
 							}).join('')}
 						</div>
