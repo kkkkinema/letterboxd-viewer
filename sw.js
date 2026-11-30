@@ -8,9 +8,9 @@ const APP_SHELL = [
 	'./index.html',
 	'./about.html',
 	'./manifest.json',
-	'./assets/images/icon.svg',
-	'./assets/images/icon-192.png',
-	'./assets/images/apple-touch-icon.png',
+	'./assets/images/icon.svg?v=2',
+	'./assets/images/icon-192.png?v=2',
+	'./assets/images/apple-touch-icon.png?v=2',
 	'./assets/css/editorial.css?v=24',
 	'./assets/js/share-cards.js?v=6',
 	'./assets/js/app.js?v=23'

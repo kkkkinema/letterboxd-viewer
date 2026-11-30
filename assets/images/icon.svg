@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Film Diary">
   <rect width="512" height="512" rx="112" fill="#0c0c0e"/>
-  <rect x="36" y="36" width="440" height="440" rx="84" fill="none" stroke="#26262b" stroke-width="6"/>
-  <path d="M294 134a124 124 0 1 0 98 199 102 102 0 1 1-98-199Z" fill="#e8e2d5"/>
-  <circle cx="332" cy="184" r="10" fill="#d4a853"/>
+  <!-- Subtle widescreen cinema hairlines -->
+  <line x1="92" y1="138" x2="420" y2="138" stroke="#f2efe9" stroke-opacity="0.14" stroke-width="2.5"/>
+  <line x1="92" y1="374" x2="420" y2="374" stroke="#f2efe9" stroke-opacity="0.14" stroke-width="2.5"/>
+  <!-- Left disc: Archival Crimson -->
+  <circle cx="152" cy="256" r="68" fill="#df5b4e"/>
+  <!-- Right disc: Antique Brass / Gold -->
+  <circle cx="360" cy="256" r="68" fill="#d4a853"/>
+  <!-- Negative-space obsidian halo -->
+  <circle cx="256" cy="256" r="88" fill="#0c0c0e"/>
+  <!-- Center disc: Editorial Ivory -->
+  <circle cx="256" cy="256" r="72" fill="#f2efe9"/>
 </svg>
