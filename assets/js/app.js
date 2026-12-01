@@ -115,7 +115,8 @@
 	const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 	const STAR_FULL_SVG = '<svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l3.15 6.45 7.1.95-5.18 4.92 1.28 7.03L12 17.45 5.65 20.85l1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/></svg>';
-	const STAR_HALF_SVG = '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity="0.2" d="M12 1.5l3.15 6.45 7.1.95-5.18 4.92 1.28 7.03L12 17.45 5.65 20.85l1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/><path fill="currentColor" d="M12 1.5v15.95l-6.35 3.4 1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/></svg>';
+	const STAR_HALF_SVG = '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity="0.22" d="M12 1.5l3.15 6.45 7.1.95-5.18 4.92 1.28 7.03L12 17.45 5.65 20.85l1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/><path fill="currentColor" d="M12 1.5v15.95l-6.35 3.4 1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/></svg>';
+	const STAR_EMPTY_SVG = '<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" opacity="0.22" d="M12 1.5l3.15 6.45 7.1.95-5.18 4.92 1.28 7.03L12 17.45 5.65 20.85l1.28-7.03L1.75 8.9l7.1-.95L12 1.5z"/></svg>';
 	const HEART_ICON_SVG = '<svg class="heart-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
 	function formatStars(ratingNum) {
@@ -127,9 +128,10 @@
 
 	function renderStarsSvg(ratingNum, sizeClass = '') {
 		if (typeof ratingNum !== 'number' || Number.isNaN(ratingNum) || ratingNum <= 0) return '';
-		const full = Math.floor(ratingNum);
-		const half = ratingNum % 1 >= 0.5;
-		const icons = STAR_FULL_SVG.repeat(full) + (half ? STAR_HALF_SVG : '');
+		const full = Math.min(5, Math.floor(ratingNum));
+		const half = full < 5 && ratingNum % 1 >= 0.5;
+		const empty = Math.max(0, 5 - full - (half ? 1 : 0));
+		const icons = STAR_FULL_SVG.repeat(full) + (half ? STAR_HALF_SVG : '') + STAR_EMPTY_SVG.repeat(empty);
 		return `<span class="star-group${sizeClass ? ' ' + sizeClass : ''}" aria-label="${ratingNum} out of 5 stars">${icons}</span>`;
 	}
 

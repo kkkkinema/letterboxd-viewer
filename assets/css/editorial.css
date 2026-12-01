@@ -1,9 +1,9 @@
 :root {
 	--bg: #0c0c0e;
-	--bg-elevated: #131316;
+	--bg-elevated: #161518;
 	--bg-card: #17171b;
 	--bg-hover: #1f1f25;
-	--bg-aside: #0f0f12;
+	--bg-aside: #111013;
 	--masthead-bg: rgba(12, 12, 14, 0.86);
 	--backdrop-bg: rgba(6, 6, 8, 0.84);
 	--hero-bg: linear-gradient(135deg, rgba(23, 23, 27, 0.94) 0%, rgba(16, 16, 19, 0.98) 100%);
@@ -14,7 +14,7 @@
 	--ink: #f2efe9;
 	--ink-secondary: #b5b0a6;
 	--ink-muted: #7d7971;
-	--prose-ink: #dedad2;
+	--prose-ink: #e2dfd8;
 	--green: #00e054;
 	--star: #df5b4e;
 	--heart: #df5b4e;
@@ -27,6 +27,7 @@
 	--shadow-card-hover: 0 18px 38px rgba(0, 0, 0, 0.58);
 	--shadow-modal: 0 32px 90px rgba(0, 0, 0, 0.78);
 	--serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+	--prose-serif: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
 	--sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 	--radius: 8px;
@@ -1394,16 +1395,21 @@ button, input, select, textarea {
 }
 
 .reader-prose {
-	font-family: var(--serif);
-	font-size: 1.12rem;
-	line-height: 1.82;
+	font-family: var(--prose-serif);
+	font-size: 1.08rem;
+	font-weight: 400;
+	line-height: 1.9;
+	letter-spacing: 0.005em;
 	color: var(--prose-ink);
 	width: 100%;
 	max-width: none;
-	text-align: justify;
-	text-justify: inter-word;
-	hyphens: auto;
-	-webkit-hyphens: auto;
+	text-align: left;
+}
+
+.reader-prose strong,
+.reader-prose b {
+	font-weight: 700;
+	color: var(--ink);
 }
 
 .reader-prose p {

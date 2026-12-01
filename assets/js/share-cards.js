@@ -165,7 +165,7 @@
 		color = '#F2EFE9',
 		emptyColor = null,
 		align = 'left',
-		showEmpty = false
+		showEmpty = true
 	} = {}) {
 		if (typeof rating !== 'number' || rating <= 0) return 0;
 		const full = Math.floor(rating);
@@ -181,6 +181,20 @@
 		if (align === 'center') startX = x - totalW / 2 + outerR;
 		else if (align === 'right') startX = x - totalW + outerR;
 
+		const fillEmptyStar = (cx) => {
+			traceStarPath(ctx, cx, cy, outerR, innerR);
+			if (emptyColor) {
+				ctx.fillStyle = emptyColor;
+				ctx.fill();
+			} else {
+				ctx.save();
+				ctx.globalAlpha = 0.22;
+				ctx.fillStyle = color;
+				ctx.fill();
+				ctx.restore();
+			}
+		};
+
 		ctx.save();
 		for (let i = 0; i < count; i++) {
 			const cx = startX + i * step;
@@ -192,11 +206,7 @@
 				ctx.fillStyle = color;
 				ctx.fill();
 			} else if (isHalf) {
-				if (emptyColor) {
-					traceStarPath(ctx, cx, cy, outerR, innerR);
-					ctx.fillStyle = emptyColor;
-					ctx.fill();
-				}
+				fillEmptyStar(cx);
 				ctx.save();
 				ctx.beginPath();
 				ctx.rect(cx - outerR - 1, cy - outerR - 1, outerR + 1, outerR * 2 + 2);
@@ -205,10 +215,8 @@
 				ctx.fillStyle = color;
 				ctx.fill();
 				ctx.restore();
-			} else if (showEmpty && emptyColor) {
-				traceStarPath(ctx, cx, cy, outerR, innerR);
-				ctx.fillStyle = emptyColor;
-				ctx.fill();
+			} else if (showEmpty) {
+				fillEmptyStar(cx);
 			}
 		}
 		ctx.restore();
@@ -344,8 +352,7 @@
 					size: review ? 18 : 20,
 					gap: 5,
 					color: accent,
-					emptyColor: isLight ? 'rgba(20,19,17,0.14)' : 'rgba(242,239,233,0.16)',
-					showEmpty: false
+					emptyColor: isLight ? 'rgba(20,19,17,0.2)' : 'rgba(242,239,233,0.22)'
 				});
 				y += 54;
 			}
@@ -746,7 +753,7 @@
 					size: 16,
 					gap: 5,
 					color: ink,
-					emptyColor: isLight ? 'rgba(23,22,20,0.14)' : 'rgba(242,239,233,0.16)',
+					emptyColor: isLight ? 'rgba(23,22,20,0.2)' : 'rgba(242,239,233,0.22)',
 					align: 'center'
 				});
 				y += 46;
@@ -846,7 +853,7 @@
 					size: review ? 17 : 20,
 					gap: 5,
 					color: ink,
-					emptyColor: isLight ? 'rgba(20,20,22,0.15)' : 'rgba(244,244,242,0.18)'
+					emptyColor: isLight ? 'rgba(20,20,22,0.2)' : 'rgba(244,244,242,0.22)'
 				});
 				y += 54;
 			}
@@ -990,7 +997,7 @@
 					size: 14,
 					gap: 4,
 					color: accent,
-					emptyColor: isLight ? 'rgba(21,20,18,0.14)' : 'rgba(242,239,233,0.16)',
+					emptyColor: isLight ? 'rgba(21,20,18,0.2)' : 'rgba(242,239,233,0.22)',
 					align: 'right'
 				});
 			}
@@ -1119,7 +1126,7 @@
 				size: review ? 16 : 19,
 				gap: 4,
 				color: amber,
-				emptyColor: isLight ? 'rgba(24,21,18,0.15)' : 'rgba(239,233,220,0.16)'
+				emptyColor: isLight ? 'rgba(24,21,18,0.2)' : 'rgba(239,233,220,0.22)'
 			});
 			ty += 52;
 		}
