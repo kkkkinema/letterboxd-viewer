@@ -606,7 +606,7 @@
 							? `<img src="${escapeHtml(f.thumb)}" alt="${escapeHtml(f.title)} poster" class="diary-embed-poster" loading="lazy" decoding="async" />`
 							: `<div class="diary-thumb-typo diary-embed-poster" aria-hidden="true">${escapeHtml((f.title || '?')[0])}</div>`;
 
-						const runtimeStr = formatRuntime(f.runtime);
+						const runtimeStr = formatRuntimeCompact(f.runtime);
 						const genreStr = Array.isArray(f.genres) && f.genres.length ? f.genres.slice(0, 2).join(', ') : '';
 						const specLine = [f.year ? String(f.year) : '', runtimeStr, genreStr, f.country || '']
 							.filter(Boolean)
