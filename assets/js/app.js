@@ -611,8 +611,8 @@
 							: `<div class="diary-thumb-typo diary-embed-poster" aria-hidden="true">${escapeHtml((f.title || '?')[0])}</div>`;
 
 						const runtimeStr = formatRuntimeCompact(f.runtime);
-						const genreStr = Array.isArray(f.genres) && f.genres.length ? f.genres.slice(0, 2).join(', ') : '';
-						const specLine = [f.year ? String(f.year) : '', runtimeStr, genreStr, f.country || '']
+						const primaryGenre = Array.isArray(f.genres) && f.genres.length ? f.genres[0] : '';
+						const specLine = [f.year ? String(f.year) : '', runtimeStr, primaryGenre, f.country || '']
 							.filter(Boolean)
 							.map(s => escapeHtml(s))
 							.join(' <span class="diary-dot" aria-hidden="true">·</span> ');
@@ -645,12 +645,14 @@
 									<div class="diary-embed-row">
 										${thumbHtml}
 										<div class="diary-embed-info">
-											<h4 class="diary-embed-title">${escapeHtml(f.title)}</h4>
-											${f.director ? `<div class="diary-embed-director">Directed by ${escapeHtml(f.director)}</div>` : ''}
+											<div class="diary-embed-head">
+												<h4 class="diary-embed-title">${escapeHtml(f.title)}</h4>
+												<div class="diary-embed-verdict">
+													${starsHtml}${heartHtml}
+												</div>
+											</div>
+											${f.director ? `<div class="diary-embed-director">${escapeHtml(f.director)}</div>` : ''}
 											${specLine ? `<div class="diary-embed-specs">${specLine}</div>` : ''}
-										</div>
-										<div class="diary-embed-verdict">
-											${starsHtml}${heartHtml}
 										</div>
 									</div>
 								</div>
