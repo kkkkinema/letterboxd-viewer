@@ -599,7 +599,11 @@
 					</h3>
 					${entries.map(({ film: f, idx }) => {
 						const p = parseDateParts(f.watchedDate);
-						const dateBadge = p ? `${MONTHS_SHORT[p.m - 1]} ${p.d}` : 'Undated';
+						const dateBadge = p
+							? (state.sort === 'recent'
+								? `Watched on ${MONTHS_SHORT[p.m - 1]} ${p.d}`
+								: `Watched on ${MONTHS_SHORT[p.m - 1]} ${p.d}, ${p.y}`)
+							: 'Logged';
 						const starsHtml = f.rating ? renderStarsSvg(f.rating, 'is-sm') : '<span class="card-unrated">Logged</span>';
 						const heartHtml = f.liked ? renderHeartSvg() : '';
 						const thumbHtml = f.thumb
@@ -627,14 +631,13 @@
 						return `
 							<article class="diary-note ${f.isReview ? 'is-review' : 'is-log'}" data-idx="${idx}" tabindex="0">
 								<div class="diary-note-topbar">
-									<div class="diary-note-date">
-										<span>${escapeHtml(dateBadge)}</span>
+									<div class="diary-author">
+										<img src="assets/images/icon.svg?v=2" alt="" class="diary-avatar" aria-hidden="true" />
+										<span class="diary-author-name">Film Diary</span>
 										${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
 										${f.hasSpoilers ? '<span class="inline-badge is-spoiler">Spoilers</span>' : ''}
 									</div>
-									<div class="diary-note-verdict">
-										${starsHtml}${heartHtml}
-									</div>
+									<div class="diary-note-date">${escapeHtml(dateBadge)}</div>
 								</div>
 								${bodyHtml}
 								<div class="diary-embed-card">
@@ -645,6 +648,9 @@
 											<h4 class="diary-embed-title">${escapeHtml(f.title)}</h4>
 											${f.director ? `<div class="diary-embed-director">Directed by ${escapeHtml(f.director)}</div>` : ''}
 											${specLine ? `<div class="diary-embed-specs">${specLine}</div>` : ''}
+										</div>
+										<div class="diary-embed-verdict">
+											${starsHtml}${heartHtml}
 										</div>
 									</div>
 								</div>
