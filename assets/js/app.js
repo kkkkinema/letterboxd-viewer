@@ -1510,21 +1510,22 @@
 			}
 		});
 
-		let dockLastY = window.scrollY || 0;
+		const getScrollY = () => Math.max(0, window.scrollY ?? window.pageYOffset ?? document.documentElement.scrollTop ?? 0);
+		let dockLastY = getScrollY();
 		let dockTicking = false;
 		const updateDockCollapse = () => {
 			dockTicking = false;
-			const y = Math.max(0, window.scrollY || 0);
+			const y = getScrollY();
 			const delta = y - dockLastY;
-			if (y <= 40) {
+			if (y <= 32) {
 				els.pwaTabbar.classList.remove('is-collapsed');
 				dockLastY = y;
 				return;
 			}
-			if (delta > 10 && y > 90) {
+			if (delta > 6 && y > 70) {
 				els.pwaTabbar.classList.add('is-collapsed');
 				dockLastY = y;
-			} else if (delta < -10) {
+			} else if (delta < -6) {
 				els.pwaTabbar.classList.remove('is-collapsed');
 				dockLastY = y;
 			}
