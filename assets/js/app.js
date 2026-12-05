@@ -600,57 +600,54 @@
 					${entries.map(({ film: f, idx }) => {
 						const p = parseDateParts(f.watchedDate);
 						const dateBadge = p ? `${MONTHS_SHORT[p.m - 1]} ${p.d}` : 'Undated';
-						const metaParts = [dateBadge, f.director, f.year ? String(f.year) : ''].filter(Boolean);
-						const metaLine = metaParts.map(part => escapeHtml(part)).join(' <span class="diary-dot" aria-hidden="true">·</span> ');
 						const starsHtml = f.rating ? renderStarsSvg(f.rating, 'is-sm') : '<span class="card-unrated">Logged</span>';
 						const heartHtml = f.liked ? renderHeartSvg() : '';
 						const thumbHtml = f.thumb
-							? `<img src="${escapeHtml(f.thumb)}" alt="${escapeHtml(f.title)} poster" class="diary-compact-poster" loading="lazy" decoding="async" />`
-							: `<div class="diary-thumb-typo diary-compact-poster" aria-hidden="true">${escapeHtml((f.title || '?')[0])}</div>`;
+							? `<img src="${escapeHtml(f.thumb)}" alt="${escapeHtml(f.title)} poster" class="diary-embed-poster" loading="lazy" decoding="async" />`
+							: `<div class="diary-thumb-typo diary-embed-poster" aria-hidden="true">${escapeHtml((f.title || '?')[0])}</div>`;
 
-						if (!f.isReview) {
-							return `
-								<article class="diary-note is-compact" data-idx="${idx}" tabindex="0">
-									${thumbHtml}
-									<div class="diary-compact-body">
-										<div class="diary-note-meta">
-											<span>${metaLine}</span>
-											${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
-										</div>
-										<h4 class="diary-note-title">${escapeHtml(f.title)}</h4>
-										<div class="diary-note-verdict">
-											${starsHtml}${heartHtml}
-										</div>
-									</div>
-								</article>
-							`;
-						}
+						const runtimeStr = formatRuntime(f.runtime);
+						const genreStr = Array.isArray(f.genres) && f.genres.length ? f.genres.slice(0, 2).join(', ') : '';
+						const specLine = [f.year ? String(f.year) : '', runtimeStr, genreStr, f.country || '']
+							.filter(Boolean)
+							.map(s => escapeHtml(s))
+							.join(' <span class="diary-dot" aria-hidden="true">·</span> ');
 
-						const isLong = (f.plainText || '').length > 340;
-						const bodyHtml = f.hasSpoilers
-							? `<p class="diary-note-body is-spoiler">Review contains spoilers — tap to read.</p>`
-							: `<p class="diary-note-body">${escapeHtml(f.plainText)}</p>${isLong ? '<span class="diary-read-more">Read full note &rarr;</span>' : ''}`;
-						const mediaHtml = f.backdrop
-							? `<div class="diary-note-media"><img src="${escapeHtml(f.backdrop)}" alt="${escapeHtml(f.title)} still" loading="lazy" decoding="async" /></div>`
-							: (f.thumb
-								? `<div class="diary-note-poster-card">${thumbHtml}<div class="diary-note-poster-meta"><strong>${escapeHtml(f.title)}</strong><span>${escapeHtml([f.director, f.year].filter(Boolean).join(' · '))}</span></div></div>`
-								: '');
+						const isLong = (f.plainText || '').length > 220;
+						const bodyHtml = f.isReview
+							? (f.hasSpoilers
+								? `<p class="diary-note-body is-spoiler">Review contains spoilers — tap to read.</p>`
+								: `<p class="diary-note-body">${escapeHtml(f.plainText)}</p>${isLong ? '<span class="diary-read-more">Read full note &rarr;</span>' : ''}`)
+							: '';
+
+						const stillHtml = (f.isReview && f.backdrop)
+							? `<div class="diary-embed-still"><img src="${escapeHtml(f.backdrop)}" alt="${escapeHtml(f.title)} still" loading="lazy" decoding="async" /></div>`
+							: '';
 
 						return `
-							<article class="diary-note is-review" data-idx="${idx}" tabindex="0">
-								<div class="diary-note-meta">
-									<span>${metaLine}</span>
-									${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
-									${f.hasSpoilers ? '<span class="inline-badge is-spoiler">Spoilers</span>' : ''}
-								</div>
-								<div class="diary-note-head">
-									<h4 class="diary-note-title">${escapeHtml(f.title)}</h4>
+							<article class="diary-note ${f.isReview ? 'is-review' : 'is-log'}" data-idx="${idx}" tabindex="0">
+								<div class="diary-note-topbar">
+									<div class="diary-note-date">
+										<span>${escapeHtml(dateBadge)}</span>
+										${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
+										${f.hasSpoilers ? '<span class="inline-badge is-spoiler">Spoilers</span>' : ''}
+									</div>
 									<div class="diary-note-verdict">
 										${starsHtml}${heartHtml}
 									</div>
 								</div>
 								${bodyHtml}
-								${mediaHtml}
+								<div class="diary-embed-card">
+									${stillHtml}
+									<div class="diary-embed-row">
+										${thumbHtml}
+										<div class="diary-embed-info">
+											<h4 class="diary-embed-title">${escapeHtml(f.title)}</h4>
+											${f.director ? `<div class="diary-embed-director">Directed by ${escapeHtml(f.director)}</div>` : ''}
+											${specLine ? `<div class="diary-embed-specs">${specLine}</div>` : ''}
+										</div>
+									</div>
+								</div>
 							</article>
 						`;
 					}).join('')}

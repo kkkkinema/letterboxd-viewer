@@ -3000,9 +3000,9 @@ button, input, select, textarea {
 }
 
 
-/* ── Tweet / Substack Notes-Style Diary Feed ── */
+/* ── Tweet / Substack Quote-Card Diary Feed ── */
 .diary-feed {
-	max-width: 660px;
+	max-width: 640px;
 	margin: 0 auto;
 	display: flex;
 	flex-direction: column;
@@ -3015,17 +3015,18 @@ button, input, select, textarea {
 }
 
 .diary-note {
-	padding: 1.35rem 0.65rem;
+	padding: 1.5rem 0.45rem;
 	border-bottom: 1px solid var(--border);
 	cursor: pointer;
 	transition: background-color 0.18s var(--ease);
 	border-radius: 10px;
 	content-visibility: auto;
-	contain-intrinsic-size: auto 220px;
+	contain-intrinsic-size: auto 240px;
 }
 
-.diary-note:hover {
-	background: color-mix(in srgb, var(--bg-elevated) 68%, transparent);
+.diary-note.is-log {
+	padding: 1.15rem 0.45rem;
+	contain-intrinsic-size: auto 135px;
 }
 
 .diary-note:focus-visible {
@@ -3033,75 +3034,64 @@ button, input, select, textarea {
 	outline-offset: 2px;
 }
 
-.diary-note-meta {
+.diary-note-topbar {
 	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.7rem;
+}
+
+.diary-note-date {
+	display: inline-flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 0.45rem;
 	font-family: var(--mono);
-	font-size: 0.72rem;
-	letter-spacing: 0.03em;
+	font-size: 0.73rem;
+	letter-spacing: 0.04em;
 	color: var(--ink-muted);
-	margin-bottom: 0.45rem;
 }
 
 .diary-dot {
 	opacity: 0.45;
-	margin: 0 0.15rem;
-}
-
-.diary-note-head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.85rem;
-	flex-wrap: wrap;
-	margin-bottom: 0.65rem;
-}
-
-.diary-note-title {
-	font-family: var(--serif);
-	font-size: 1.42rem;
-	font-weight: 500;
-	line-height: 1.2;
-	letter-spacing: -0.01em;
-	color: var(--ink);
-	margin: 0;
+	margin: 0 0.18rem;
 }
 
 .diary-note-verdict {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.45rem;
+	gap: 0.42rem;
 	flex-shrink: 0;
 }
 
 .diary-note-body {
-	font-family: var(--prose-serif);
-	font-size: 1.03rem;
-	line-height: 1.82;
+	font-family: var(--sans);
+	font-size: 0.96rem;
+	font-weight: 400;
+	line-height: 1.7;
+	letter-spacing: 0.004em;
 	color: var(--prose-ink);
-	margin: 0;
+	margin: 0 0 0.35rem;
 	display: -webkit-box;
-	-webkit-line-clamp: 6;
+	-webkit-line-clamp: 3;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
-	white-space: pre-line;
 }
 
 .diary-note-body.is-spoiler {
-	font-family: var(--sans);
 	font-style: italic;
-	font-size: 0.9rem;
+	font-size: 0.88rem;
 	color: var(--ink-muted);
 	-webkit-line-clamp: 2;
 }
 
 .diary-read-more {
 	display: inline-block;
-	margin-top: 0.45rem;
+	margin-top: 0.1rem;
+	margin-bottom: 0.15rem;
 	font-family: var(--mono);
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	letter-spacing: 0.04em;
 	color: var(--ink-muted);
 	transition: color 0.16s var(--ease);
@@ -3111,63 +3101,48 @@ button, input, select, textarea {
 	color: var(--ink);
 }
 
-.diary-note-media {
-	margin-top: 0.95rem;
-	border-radius: 12px;
+/* Nested Film Quote Card (Option 3 embed + Option 4 rich film info) */
+.diary-embed-card {
+	margin-top: 0.8rem;
+	border-radius: 14px;
 	overflow: hidden;
 	border: 1px solid var(--border);
-	background: var(--bg-card);
-	aspect-ratio: 16 / 9;
+	background: var(--bg-elevated);
+	transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
-.diary-note-media img {
+.diary-note.is-log .diary-embed-card {
+	margin-top: 0;
+}
+
+.diary-note:hover .diary-embed-card {
+	border-color: var(--border-strong);
+	background: var(--bg-card);
+}
+
+.diary-embed-still {
+	width: 100%;
+	aspect-ratio: 21 / 9;
+	background: var(--bg-card);
+	border-bottom: 1px solid var(--border);
+	overflow: hidden;
+}
+
+.diary-embed-still img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	display: block;
 }
 
-.diary-note-poster-card {
-	margin-top: 0.9rem;
-	display: flex;
-	align-items: center;
-	gap: 0.85rem;
-	padding: 0.6rem;
-	border-radius: 10px;
-	border: 1px solid var(--border);
-	background: var(--bg-card);
-}
-
-.diary-note-poster-meta {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-	min-width: 0;
-}
-
-.diary-note-poster-meta strong {
-	font-family: var(--serif);
-	font-size: 1rem;
-	font-weight: 500;
-	color: var(--ink);
-}
-
-.diary-note-poster-meta span {
-	font-family: var(--mono);
-	font-size: 0.72rem;
-	color: var(--ink-muted);
-}
-
-/* Compact logged-only entries (no review) */
-.diary-note.is-compact {
+.diary-embed-row {
 	display: flex;
 	align-items: center;
 	gap: 0.95rem;
-	padding: 0.95rem 0.65rem;
-	contain-intrinsic-size: auto 98px;
+	padding: 0.85rem 1rem;
 }
 
-.diary-compact-poster {
+.diary-embed-poster {
 	width: 48px;
 	aspect-ratio: 2 / 3;
 	object-fit: cover;
@@ -3177,20 +3152,36 @@ button, input, select, textarea {
 	display: block;
 }
 
-.diary-compact-body {
+.diary-embed-info {
 	min-width: 0;
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 0.24rem;
+	gap: 0.22rem;
 }
 
-.diary-note.is-compact .diary-note-meta {
-	margin-bottom: 0;
+.diary-embed-title {
+	font-family: var(--serif);
+	font-size: 1.2rem;
+	font-weight: 500;
+	line-height: 1.22;
+	letter-spacing: -0.01em;
+	color: var(--ink);
+	margin: 0;
 }
 
-.diary-note.is-compact .diary-note-title {
-	font-size: 1.15rem;
+.diary-embed-director {
+	font-family: var(--sans);
+	font-size: 0.82rem;
+	color: var(--ink-secondary);
+}
+
+.diary-embed-specs {
+	font-family: var(--mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.02em;
+	color: var(--ink-muted);
+	margin-top: 0.08rem;
 }
 
 @media (max-width: 768px) {
@@ -3199,33 +3190,37 @@ button, input, select, textarea {
 	}
 
 	.diary-note {
-		padding: 1.2rem 0.15rem;
+		padding: 1.3rem 0.1rem;
 		border-radius: 0;
 	}
 
-	.diary-note:hover {
-		background: transparent;
-	}
-
-	.diary-note-title {
-		font-size: 1.26rem;
+	.diary-note.is-log {
+		padding: 1rem 0.1rem;
 	}
 
 	.diary-note-body {
-		font-size: 0.98rem;
-		line-height: 1.76;
+		font-size: 0.94rem;
+		line-height: 1.66;
 	}
 
-	.diary-note-media {
-		border-radius: 10px;
+	.diary-embed-card {
+		border-radius: 12px;
 	}
 
-	.diary-note.is-compact {
-		padding: 0.85rem 0.15rem;
+	.diary-embed-still {
+		aspect-ratio: 16 / 9;
+	}
+
+	.diary-embed-row {
+		padding: 0.75rem 0.85rem;
 		gap: 0.8rem;
 	}
 
-	.diary-compact-poster {
+	.diary-embed-poster {
 		width: 44px;
+	}
+
+	.diary-embed-title {
+		font-size: 1.12rem;
 	}
 }
