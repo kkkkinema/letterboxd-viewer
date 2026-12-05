@@ -11,9 +11,9 @@ const APP_SHELL = [
 	'./assets/images/icon.svg?v=2',
 	'./assets/images/icon-192.png?v=2',
 	'./assets/images/apple-touch-icon.png?v=2',
-	'./assets/css/editorial.css?v=28',
+	'./assets/css/editorial.css?v=29',
 	'./assets/js/share-cards.js?v=7',
-	'./assets/js/app.js?v=24'
+	'./assets/js/app.js?v=25'
 ];
 
 async function trimPosterCache() {

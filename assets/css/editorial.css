@@ -2087,35 +2087,104 @@ button, input, select, textarea {
 	}
 }
 
-/* ── Editorial Update Toast Action ── */
+/* ── Editorial Update Toast (Liquid Glass Pill) ── */
 .toast.toast-update {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 0.9rem;
-	border-color: var(--gold-border);
+	gap: 0.65rem;
+	padding: 0.46rem 0.5rem 0.46rem 0.9rem;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-left: 1px solid rgba(255, 255, 255, 0.14);
+	background: rgba(24, 24, 29, 0.82);
+	backdrop-filter: blur(24px) saturate(185%);
+	-webkit-backdrop-filter: blur(24px) saturate(185%);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		0 14px 34px -8px rgba(0, 0, 0, 0.62);
+	font-size: 0.8rem;
+	color: var(--ink);
+	align-self: flex-end;
+	transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
+}
+
+[data-theme="light"] .toast.toast-update {
+	background: rgba(252, 250, 245, 0.88);
+	border-color: rgba(23, 22, 20, 0.11);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.95),
+		0 12px 28px -8px rgba(20, 19, 17, 0.18);
+}
+
+.toast.toast-update.is-hiding {
+	opacity: 0;
+	transform: translateY(8px) scale(0.96);
+	pointer-events: none;
+}
+
+.toast-update-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--star);
+	flex-shrink: 0;
 }
 
 .toast-action-btn {
 	font-family: var(--mono);
-	font-size: 0.7rem;
+	font-size: 0.68rem;
 	font-weight: 500;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
-	padding: 0.34rem 0.72rem;
+	padding: 0.36rem 0.78rem;
 	border-radius: 999px;
-	border: 1px solid var(--gold-border);
-	background: rgba(212, 168, 83, 0.14);
-	color: var(--gold);
+	border: none;
+	background: var(--ink);
+	color: var(--bg);
 	cursor: pointer;
 	white-space: nowrap;
-	transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+	transition: opacity 0.18s var(--ease), transform 0.16s var(--ease);
 }
 
-.toast-action-btn:hover {
-	background: var(--gold);
-	color: #0c0c0e;
-	border-color: var(--gold);
+.toast-action-btn:hover:not(:disabled) {
+	opacity: 0.88;
+}
+
+.toast-action-btn:active:not(:disabled) {
+	transform: scale(0.96);
+}
+
+.toast-action-btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.toast-dismiss-btn {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	border: none;
+	background: transparent;
+	color: var(--ink-muted);
+	font-size: 1rem;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+	transition: color 0.16s var(--ease), background-color 0.16s var(--ease);
+}
+
+.toast-dismiss-btn:hover {
+	color: var(--ink);
+	background: rgba(128, 128, 128, 0.16);
+}
+
+@media (max-width: 768px) {
+	.toast.toast-update {
+		align-self: center;
+	}
 }
 
 /* ── Mobile Floating Liquid-Glass Morphing Dock (Browser + PWA) ── */

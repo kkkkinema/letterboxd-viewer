@@ -1538,15 +1538,35 @@
 		}, { passive: true });
 	}
 
-	// Service worker registration + subtle editorial update toast
-	function showUpdateToast(waitingWorker) {
+	// Service worker registration + clean Liquid-Glass update pill
+	function showUpdateToast(waitingWorker, reg) {
 		if (!els.toastStack || els.toastStack.querySelector('.toast-update')) return;
 		const el = document.createElement('div');
 		el.className = 'toast toast-update';
-		el.innerHTML = `<span>Fresh journal update ready</span><button type="button" class="toast-action-btn">Refresh</button>`;
-		el.querySelector('.toast-action-btn').addEventListener('click', () => {
-			waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+		el.setAttribute('role', 'status');
+		el.innerHTML = `<span class="toast-update-dot" aria-hidden="true"></span><span>Update ready</span><button type="button" class="toast-action-btn">Refresh</button><button type="button" class="toast-dismiss-btn" aria-label="Dismiss">&times;</button>`;
+
+		const dismiss = () => {
+			el.classList.add('is-hiding');
+			setTimeout(() => el.remove(), 220);
+		};
+
+		const actionBtn = el.querySelector('.toast-action-btn');
+		actionBtn.addEventListener('click', () => {
+			actionBtn.disabled = true;
+			actionBtn.textContent = 'Updating…';
+			const target = (waitingWorker && waitingWorker.state !== 'redundant')
+				? waitingWorker
+				: (reg && reg.waiting ? reg.waiting : null);
+			if (target) {
+				try { target.postMessage({ type: 'SKIP_WAITING' }); } catch (_) {}
+			}
+			dismiss();
+			// Fallback reload if worker already activated or controllerchange does not fire
+			setTimeout(() => window.location.reload(), 380);
 		});
+
+		el.querySelector('.toast-dismiss-btn').addEventListener('click', dismiss);
 		els.toastStack.appendChild(el);
 	}
 
@@ -1561,14 +1581,14 @@
 
 			navigator.serviceWorker.register('./sw.js').then(reg => {
 				if (reg.waiting && navigator.serviceWorker.controller) {
-					showUpdateToast(reg.waiting);
+					showUpdateToast(reg.waiting, reg);
 				}
 				reg.addEventListener('updatefound', () => {
 					const installing = reg.installing;
 					if (!installing) return;
 					installing.addEventListener('statechange', () => {
 						if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-							showUpdateToast(installing);
+							showUpdateToast(installing, reg);
 						}
 					});
 				});
