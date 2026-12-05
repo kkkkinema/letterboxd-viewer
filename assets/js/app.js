@@ -590,47 +590,67 @@
 				groups.get(key).push({ film: f, idx });
 			});
 
-			let html = '<div class="diary-list">';
+			let html = '<div class="diary-feed">';
 			for (const [monthLabel, entries] of groups.entries()) {
-				html += `<section>
+				html += `<section class="diary-month-section">
 					<h3 class="diary-month-heading">
 						<span>${escapeHtml(monthLabel)}</span>
 						<span class="diary-month-count">${entries.length} ${entries.length === 1 ? 'film' : 'films'}</span>
 					</h3>
 					${entries.map(({ film: f, idx }) => {
 						const p = parseDateParts(f.watchedDate);
-						const dayNum = p ? String(p.d).padStart(2, '0') : '—';
-						const dayMon = p ? MONTHS_SHORT[p.m - 1] : '';
-						const snippet = f.isReview
-							? (f.hasSpoilers
-								? `<p class="diary-snippet is-spoiler">Review contains spoilers — open to read.</p>`
-								: `<p class="diary-snippet">${escapeHtml(f.plainText)}</p>`)
-							: '';
+						const dateBadge = p ? `${MONTHS_SHORT[p.m - 1]} ${p.d}` : 'Undated';
+						const metaParts = [dateBadge, f.director, f.year ? String(f.year) : ''].filter(Boolean);
+						const metaLine = metaParts.map(part => escapeHtml(part)).join(' <span class="diary-dot" aria-hidden="true">·</span> ');
+						const starsHtml = f.rating ? renderStarsSvg(f.rating, 'is-sm') : '<span class="card-unrated">Logged</span>';
+						const heartHtml = f.liked ? renderHeartSvg() : '';
 						const thumbHtml = f.thumb
-							? `<img src="${escapeHtml(f.thumb)}" alt="${escapeHtml(f.title)} poster" class="diary-thumb" loading="lazy" decoding="async" />`
-							: `<div class="diary-thumb-typo" aria-hidden="true">${escapeHtml((f.title || '?')[0])}</div>`;
-						return `
-							<article class="diary-row" data-idx="${idx}" tabindex="0">
-								<div class="diary-day">
-									<span class="diary-day-num">${dayNum}</span>
-									<span class="diary-day-mon">${dayMon}</span>
-								</div>
-								${thumbHtml}
-								<div class="diary-main">
-									<div class="diary-title-line">
-										<h4 class="diary-title">${escapeHtml(f.title)}</h4>
-										${f.year ? `<span class="diary-year">${f.year}</span>` : ''}
-										${f.director ? `<span class="diary-year">· ${escapeHtml(f.director)}</span>` : ''}
-										${f.isReview ? '<span class="inline-badge is-gold">Review</span>' : ''}
-										${f.hasSpoilers ? '<span class="inline-badge is-spoiler">Spoilers</span>' : ''}
-										${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
+							? `<img src="${escapeHtml(f.thumb)}" alt="${escapeHtml(f.title)} poster" class="diary-compact-poster" loading="lazy" decoding="async" />`
+							: `<div class="diary-thumb-typo diary-compact-poster" aria-hidden="true">${escapeHtml((f.title || '?')[0])}</div>`;
+
+						if (!f.isReview) {
+							return `
+								<article class="diary-note is-compact" data-idx="${idx}" tabindex="0">
+									${thumbHtml}
+									<div class="diary-compact-body">
+										<div class="diary-note-meta">
+											<span>${metaLine}</span>
+											${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
+										</div>
+										<h4 class="diary-note-title">${escapeHtml(f.title)}</h4>
+										<div class="diary-note-verdict">
+											${starsHtml}${heartHtml}
+										</div>
 									</div>
-									${snippet}
+								</article>
+							`;
+						}
+
+						const isLong = (f.plainText || '').length > 340;
+						const bodyHtml = f.hasSpoilers
+							? `<p class="diary-note-body is-spoiler">Review contains spoilers — tap to read.</p>`
+							: `<p class="diary-note-body">${escapeHtml(f.plainText)}</p>${isLong ? '<span class="diary-read-more">Read full note &rarr;</span>' : ''}`;
+						const mediaHtml = f.backdrop
+							? `<div class="diary-note-media"><img src="${escapeHtml(f.backdrop)}" alt="${escapeHtml(f.title)} still" loading="lazy" decoding="async" /></div>`
+							: (f.thumb
+								? `<div class="diary-note-poster-card">${thumbHtml}<div class="diary-note-poster-meta"><strong>${escapeHtml(f.title)}</strong><span>${escapeHtml([f.director, f.year].filter(Boolean).join(' · '))}</span></div></div>`
+								: '');
+
+						return `
+							<article class="diary-note is-review" data-idx="${idx}" tabindex="0">
+								<div class="diary-note-meta">
+									<span>${metaLine}</span>
+									${f.rewatch ? '<span class="inline-badge">↻ Rewatch</span>' : ''}
+									${f.hasSpoilers ? '<span class="inline-badge is-spoiler">Spoilers</span>' : ''}
 								</div>
-								<div class="diary-right">
-									${f.rating ? renderStarsSvg(f.rating, 'is-sm') : '<span class="card-unrated">Logged</span>'}
-									${f.liked ? renderHeartSvg() : ''}
+								<div class="diary-note-head">
+									<h4 class="diary-note-title">${escapeHtml(f.title)}</h4>
+									<div class="diary-note-verdict">
+										${starsHtml}${heartHtml}
+									</div>
 								</div>
+								${bodyHtml}
+								${mediaHtml}
 							</article>
 						`;
 					}).join('')}
@@ -638,7 +658,7 @@
 			}
 			html += '</div>' + loadMoreHtml;
 			els.contentArea.innerHTML = html;
-			bindCardClicks('.diary-row', 'film');
+			bindCardClicks('.diary-note', 'film');
 			document.getElementById('loadMoreBtn')?.addEventListener('click', () => {
 				state.displayLimit += PAGE_SIZE;
 				renderContent();
@@ -1479,7 +1499,46 @@
 		}, { passive: true });
 	})();
 
-	// Mobile floating Liquid-Glass morphing dock (browser + PWA)
+	// Scroll-synced chrome: auto-hide masthead + morph mobile Liquid-Glass dock
+	const mastheadEl = document.querySelector('.masthead');
+	const getScrollY = () => Math.max(0, window.scrollY ?? window.pageYOffset ?? document.documentElement.scrollTop ?? 0);
+	let chromeLastY = getScrollY();
+	let chromeTicking = false;
+
+	const updateScrollChrome = () => {
+		chromeTicking = false;
+		const y = getScrollY();
+		const delta = y - chromeLastY;
+		const searchFocused = document.activeElement === els.searchInput;
+
+		if (y <= 32 || searchFocused) {
+			mastheadEl?.classList.remove('is-hidden');
+			els.pwaTabbar?.classList.remove('is-collapsed');
+			chromeLastY = y;
+			return;
+		}
+		if (delta > 6 && y > 70) {
+			mastheadEl?.classList.add('is-hidden');
+			els.pwaTabbar?.classList.add('is-collapsed');
+			chromeLastY = y;
+		} else if (delta < -6) {
+			mastheadEl?.classList.remove('is-hidden');
+			els.pwaTabbar?.classList.remove('is-collapsed');
+			chromeLastY = y;
+		}
+	};
+
+	window.addEventListener('scroll', () => {
+		if (!chromeTicking) {
+			chromeTicking = true;
+			requestAnimationFrame(updateScrollChrome);
+		}
+	}, { passive: true });
+
+	els.searchInput?.addEventListener('focus', () => {
+		mastheadEl?.classList.remove('is-hidden');
+	});
+
 	if (els.pwaTabbar) {
 		els.pwaTabbar.addEventListener('click', e => {
 			if (els.pwaTabbar.classList.contains('is-collapsed')) {
@@ -1496,6 +1555,7 @@
 				renderContent();
 				window.scrollTo({ top: 0, behavior: 'smooth' });
 			} else if (action === 'search') {
+				mastheadEl?.classList.remove('is-hidden');
 				window.scrollTo({ top: 0, behavior: 'smooth' });
 				setTimeout(() => els.searchInput?.focus(), 180);
 			} else if (action === 'random') {
@@ -1509,33 +1569,6 @@
 				openReader(pick.idx, state.activeKind || 'film');
 			}
 		});
-
-		const getScrollY = () => Math.max(0, window.scrollY ?? window.pageYOffset ?? document.documentElement.scrollTop ?? 0);
-		let dockLastY = getScrollY();
-		let dockTicking = false;
-		const updateDockCollapse = () => {
-			dockTicking = false;
-			const y = getScrollY();
-			const delta = y - dockLastY;
-			if (y <= 32) {
-				els.pwaTabbar.classList.remove('is-collapsed');
-				dockLastY = y;
-				return;
-			}
-			if (delta > 6 && y > 70) {
-				els.pwaTabbar.classList.add('is-collapsed');
-				dockLastY = y;
-			} else if (delta < -6) {
-				els.pwaTabbar.classList.remove('is-collapsed');
-				dockLastY = y;
-			}
-		};
-		window.addEventListener('scroll', () => {
-			if (!dockTicking) {
-				dockTicking = true;
-				requestAnimationFrame(updateDockCollapse);
-			}
-		}, { passive: true });
 	}
 
 	// Service worker registration + clean Liquid-Glass update pill
