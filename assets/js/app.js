@@ -1479,30 +1479,63 @@
 		}, { passive: true });
 	})();
 
-	// Standalone PWA bottom navigation bar
-	els.pwaTabbar?.addEventListener('click', e => {
-		const tab = e.target.closest('.pwa-tab');
-		if (!tab) return;
-		const action = tab.dataset.pwaAction;
-		if (action === 'grid' || action === 'diary') {
-			state.view = action;
-			localStorage.setItem('diary_view', state.view);
-			renderContent();
-			window.scrollTo({ top: 0, behavior: 'smooth' });
-		} else if (action === 'search') {
-			window.scrollTo({ top: 0, behavior: 'smooth' });
-			setTimeout(() => els.searchInput?.focus(), 180);
-		} else if (action === 'random') {
-			const pool = state.visibleItems.length ? state.visibleItems : state.films;
-			if (!pool.length) return;
-			const preferred = pool
-				.map((item, idx) => ({ item, idx }))
-				.filter(({ item }) => item.isReview || (item.rating && item.rating >= 4));
-			const source = preferred.length ? preferred : pool.map((item, idx) => ({ item, idx }));
-			const pick = source[Math.floor(Math.random() * source.length)];
-			openReader(pick.idx, state.activeKind || 'film');
-		}
-	});
+	// Mobile floating Liquid-Glass morphing dock (browser + PWA)
+	if (els.pwaTabbar) {
+		els.pwaTabbar.addEventListener('click', e => {
+			if (els.pwaTabbar.classList.contains('is-collapsed')) {
+				e.preventDefault();
+				els.pwaTabbar.classList.remove('is-collapsed');
+				return;
+			}
+			const tab = e.target.closest('.pwa-tab');
+			if (!tab) return;
+			const action = tab.dataset.pwaAction;
+			if (action === 'grid' || action === 'diary') {
+				state.view = action;
+				localStorage.setItem('diary_view', state.view);
+				renderContent();
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			} else if (action === 'search') {
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+				setTimeout(() => els.searchInput?.focus(), 180);
+			} else if (action === 'random') {
+				const pool = state.visibleItems.length ? state.visibleItems : state.films;
+				if (!pool.length) return;
+				const preferred = pool
+					.map((item, idx) => ({ item, idx }))
+					.filter(({ item }) => item.isReview || (item.rating && item.rating >= 4));
+				const source = preferred.length ? preferred : pool.map((item, idx) => ({ item, idx }));
+				const pick = source[Math.floor(Math.random() * source.length)];
+				openReader(pick.idx, state.activeKind || 'film');
+			}
+		});
+
+		let dockLastY = window.scrollY || 0;
+		let dockTicking = false;
+		const updateDockCollapse = () => {
+			dockTicking = false;
+			const y = Math.max(0, window.scrollY || 0);
+			const delta = y - dockLastY;
+			if (y <= 40) {
+				els.pwaTabbar.classList.remove('is-collapsed');
+				dockLastY = y;
+				return;
+			}
+			if (delta > 10 && y > 90) {
+				els.pwaTabbar.classList.add('is-collapsed');
+				dockLastY = y;
+			} else if (delta < -10) {
+				els.pwaTabbar.classList.remove('is-collapsed');
+				dockLastY = y;
+			}
+		};
+		window.addEventListener('scroll', () => {
+			if (!dockTicking) {
+				dockTicking = true;
+				requestAnimationFrame(updateDockCollapse);
+			}
+		}, { passive: true });
+	}
 
 	// Service worker registration + subtle editorial update toast
 	function showUpdateToast(waitingWorker) {
